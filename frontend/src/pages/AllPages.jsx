@@ -63,7 +63,6 @@ export function Alerts() {
 // ── Transactions.jsx ─────────────────────────────────────────
 import { useState as useState2 } from 'react';
 import { useDB as useDB2 } from '../utils/DBContext';
-import RiskBar as RiskBar2 from '../components/RiskBar';
 import { formatDate as formatDate2 } from '../utils/ruleEngine';
 import { showToast as showToast2 } from '../components/Toast';
 
