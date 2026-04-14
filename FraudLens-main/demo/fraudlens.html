@@ -1,0 +1,1952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FraudLens — Fraud Detection System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #FDF6ED;
+    --bg2: #FAF0E2;
+    --card: #FFFCF7;
+    --border: #E8D9C0;
+    --text: #2A1F0E;
+    --muted: #7A6548;
+    --accent: #D4520A;
+    --accent2: #E8831A;
+    --accent3: #2C6E49;
+    --accent4: #1A4A8A;
+    --danger: #C0392B;
+    --warn: #E67E22;
+    --safe: #27AE60;
+    --purple: #7B2D8B;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --shadow: 0 2px 16px rgba(42,31,14,0.08);
+    --shadow-lg: 0 8px 40px rgba(42,31,14,0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--text);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    z-index: 100;
+    overflow: hidden;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .logo-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-dot {
+    width: 10px; height: 10px;
+    background: var(--accent2);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100%{opacity:1;transform:scale(1)}
+    50%{opacity:.6;transform:scale(.85)}
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.35);
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .nav-section {
+    padding: 20px 12px 8px;
+  }
+
+  .nav-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: rgba(255,255,255,0.25);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 0 12px;
+    margin-bottom: 8px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.55);
+    font-size: 13.5px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+  }
+
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: var(--accent); color: #fff; font-weight: 500; }
+
+  .nav-icon {
+    width: 18px; height: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent2);
+    color: #fff;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 20px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .user-avatar {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .user-info { flex: 1; min-width: 0; }
+  .user-name { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.3); }
+
+  /* MAIN */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    padding: 32px;
+    min-height: 100vh;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .page-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 9px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #B8460A; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg2); border-color: var(--accent); color: var(--accent); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-success { background: var(--safe); color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+
+  .stat-card:hover { box-shadow: var(--shadow); }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 0 var(--radius-lg) 0 80px;
+    opacity: 0.06;
+  }
+
+  .stat-card.red::before { background: var(--danger); }
+  .stat-card.orange::before { background: var(--warn); }
+  .stat-card.green::before { background: var(--safe); }
+  .stat-card.blue::before { background: var(--accent4); }
+
+  .stat-icon {
+    font-size: 20px;
+    margin-bottom: 12px;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-value.red { color: var(--danger); }
+  .stat-value.orange { color: var(--warn); }
+  .stat-value.green { color: var(--safe); }
+  .stat-value.blue { color: var(--accent4); }
+
+  .stat-delta {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .stat-delta span {
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+
+  .stat-delta .up { color: var(--danger); }
+  .stat-delta .dn { color: var(--safe); }
+
+  /* GRID LAYOUTS */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .three-col { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ALERT TABLE */
+  .alert-table { width: 100%; border-collapse: collapse; }
+
+  .alert-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .alert-table td {
+    padding: 12px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .alert-table tr:last-child td { border-bottom: none; }
+  .alert-table tr:hover td { background: var(--bg2); }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+
+  .badge-red { background: #FDEDED; color: var(--danger); border: 1px solid #F5BCBC; }
+  .badge-orange { background: #FFF4E5; color: #B55E00; border: 1px solid #F0C98A; }
+  .badge-green { background: #EDFDF2; color: #1A7A41; border: 1px solid #9FDBB5; }
+  .badge-blue { background: #EEF3FD; color: var(--accent4); border: 1px solid #B0C8F0; }
+  .badge-purple { background: #F5EDF9; color: var(--purple); border: 1px solid #D4AADF; }
+
+  .risk-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .risk-track {
+    flex: 1;
+    height: 6px;
+    background: var(--bg2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .risk-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s;
+  }
+
+  .risk-score { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+
+  /* RULE CARDS */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .rule-card {
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .rule-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+  }
+
+  .rule-card.active-rule { border-color: var(--accent); background: #FFF8F4; }
+
+  .rule-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+
+  .rule-sql {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg2);
+    border-radius: 6px;
+    padding: 8px;
+    margin: 8px 0;
+    line-height: 1.6;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .rule-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+
+  .toggle-switch {
+    width: 36px; height: 20px;
+    background: var(--border);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .toggle-switch.on { background: var(--accent); }
+
+  .toggle-knob {
+    width: 16px; height: 16px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px; left: 2px;
+    transition: left 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .toggle-switch.on .toggle-knob { left: 18px; }
+
+  /* TRANSACTION FORM */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1/-1; }
+
+  label.fl {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input.fl, select.fl, textarea.fl {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input.fl:focus, select.fl:focus, textarea.fl:focus {
+    border-color: var(--accent);
+    background: #fff;
+  }
+
+  /* CHART WRAPPER */
+  .chart-wrap { position: relative; height: 220px; margin-top: 8px; }
+
+  /* GEO VIZ */
+  .geo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+  .geo-cell {
+    background: var(--bg2);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .geo-cell.hot { background: #FFF0ED; border: 1px solid #F5BCBC; color: var(--danger); }
+  .geo-cell.warm { background: #FFF5E6; border: 1px solid #F0C98A; color: #954A00; }
+  .geo-cell .city { font-weight: 500; font-size: 11px; margin-bottom: 2px; }
+  .geo-cell .count { font-family: 'DM Mono', monospace; font-size: 16px; font-weight: 500; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before { content: ''; position: absolute; left: 6px; top: 0; bottom: 0; width: 2px; background: var(--border); border-radius: 1px; }
+
+  .tl-item { position: relative; margin-bottom: 16px; }
+
+  .tl-dot {
+    position: absolute;
+    left: -21px; top: 2px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--card);
+    flex-shrink: 0;
+  }
+
+  .tl-dot.red { background: var(--danger); }
+  .tl-dot.orange { background: var(--warn); }
+  .tl-dot.green { background: var(--safe); }
+
+  .tl-time { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .tl-title { font-size: 13px; font-weight: 500; }
+  .tl-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* RESULT BOX */
+  .result-box {
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-top: 16px;
+    display: none;
+  }
+  .result-box.show { display: block; }
+  .result-box.flagged { background: #FDEDED; border: 2px solid var(--danger); }
+  .result-box.clean { background: #EDFDF2; border: 2px solid var(--safe); }
+
+  .result-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-reasons { list-style: none; font-size: 13px; margin-top: 8px; }
+  .result-reasons li { padding: 3px 0; display: flex; align-items: flex-start; gap: 8px; }
+  .result-reasons li::before { content: '→'; color: var(--danger); font-family: 'DM Mono', monospace; }
+
+  /* SCROLLABLE */
+  .scrollable { max-height: 340px; overflow-y: auto; }
+  .scrollable::-webkit-scrollbar { width: 4px; }
+  .scrollable::-webkit-scrollbar-track { background: transparent; }
+  .scrollable::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* TAG */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--bg2);
+    border-radius: 6px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+  }
+
+  /* SEARCH */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .search-bar input {
+    border: none;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    flex: 1;
+  }
+
+  /* FUNKY accents */
+  .funky-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    transform: rotate(-1deg);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--safe);
+  }
+
+  .live-dot::before {
+    content: '';
+    width: 7px; height: 7px;
+    background: var(--safe);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  /* TOAST */
+  .toast-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--text);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease;
+    max-width: 300px;
+  }
+
+  .toast.success::before { content: '✓'; color: var(--safe); font-weight: 700; }
+  .toast.error::before { content: '✕'; color: var(--danger); font-weight: 700; }
+  .toast.info::before { content: '◆'; color: var(--accent2); }
+
+  @keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  /* CUSTOMER CARD */
+  .customer-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .customer-card:hover { background: var(--bg2); border-color: var(--accent); }
+
+  .c-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .c-info { flex: 1; min-width: 0; }
+  .c-name { font-size: 13px; font-weight: 500; }
+  .c-detail { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* SQL highlight */
+  .sql-block {
+    background: #1E1A14;
+    border-radius: var(--radius);
+    padding: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #C5B99A;
+    overflow-x: auto;
+  }
+
+  .sql-kw { color: #F0A050; }
+  .sql-fn { color: #88D4A0; }
+  .sql-str { color: #A0C8F0; }
+  .sql-cmt { color: #5A5240; }
+  .sql-num { color: #F5D080; }
+
+  /* ANOMALY HEATMAP */
+  .heatmap-row { display: flex; gap: 4px; margin-bottom: 4px; align-items: center; }
+  .heatmap-label { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--muted); width: 80px; flex-shrink: 0; }
+  .heatmap-cell {
+    flex: 1; height: 28px;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .loading-bar {
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    animation: load 1.5s infinite;
+    margin-bottom: 16px;
+    display: none;
+  }
+
+  @keyframes load {
+    0% { width: 0%; margin-left: 0; }
+    50% { width: 70%; margin-left: 15%; }
+    100% { width: 0%; margin-left: 100%; }
+  }
+
+  .loading-bar.show { display: block; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .two-col, .three-col, .rules-grid, .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-tag"><div class="logo-dot"></div>FraudLens</div>
+    <div class="logo-sub">Rule-Based Detection v2.4</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Monitor</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">◈</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('alerts')">
+      <span class="nav-icon">⚑</span> Fraud Alerts <span class="nav-badge" id="alert-count">12</span>
+    </div>
+    <div class="nav-item" onclick="navigate('transactions')">
+      <span class="nav-icon">⟳</span> Transactions
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Analyze</div>
+    <div class="nav-item" onclick="navigate('rules')">
+      <span class="nav-icon">◇</span> Detection Rules
+    </div>
+    <div class="nav-item" onclick="navigate('customers')">
+      <span class="nav-icon">◉</span> Customers
+    </div>
+    <div class="nav-item" onclick="navigate('checker')">
+      <span class="nav-icon">◎</span> Tx Checker
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Database</div>
+    <div class="nav-item" onclick="navigate('schema')">
+      <span class="nav-icon">▣</span> Schema View
+    </div>
+    <div class="nav-item" onclick="navigate('sql')">
+      <span class="nav-icon">⌘</span> SQL Console
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="user-avatar">RD</div>
+    <div class="user-info">
+      <div class="user-name">Rugveda Desai</div>
+      <div class="user-role">Admin · Team 4</div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page active" id="page-dashboard">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Overview <span class="funky-tag" style="font-size:10px;vertical-align:middle;">LIVE</span></div>
+        <div class="page-sub">Real-time fraud monitoring · Last updated just now <span class="live-dot" style="margin-left:8px;"></span></div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-ghost" onclick="refreshDashboard()">⟳ Refresh</button>
+        <button class="btn btn-primary" onclick="navigate('checker')">+ Check Transaction</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card red">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-label">Active Alerts</div>
+        <div class="stat-value red" id="d-alerts">12</div>
+        <div class="stat-delta"><span class="up">↑ 3</span> since yesterday</div>
+      </div>
+      <div class="stat-card orange">
+        <div class="stat-icon">📊</div>
+        <div class="stat-label">Avg Risk Score</div>
+        <div class="stat-value orange" id="d-risk">67</div>
+        <div class="stat-delta"><span class="up">↑ 8pts</span> this week</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-label">Today's Txns</div>
+        <div class="stat-value green" id="d-txns">2,481</div>
+        <div class="stat-delta"><span class="dn">↓ 2%</span> vs yesterday</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Flagged Amount</div>
+        <div class="stat-value blue" id="d-amount">₹4.2L</div>
+        <div class="stat-delta"><span class="up">↑ ₹80K</span> new</div>
+      </div>
+    </div>
+
+    <div class="three-col">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Fraud Trend — Last 14 Days</div>
+            <div class="card-sub">Daily flagged transactions vs total volume</div>
+          </div>
+          <span class="badge badge-orange">SQL: Window Fn</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Alert Types</div>
+          <div class="card-sub">By detection rule</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="alertTypeChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Geographic Anomalies</div>
+          <div class="card-sub">Transactions flagged by location mismatch</div>
+        </div>
+        <div class="geo-grid">
+          <div class="geo-cell hot"><div class="city">Mumbai</div><div class="count">38</div></div>
+          <div class="geo-cell hot"><div class="city">Delhi</div><div class="count">27</div></div>
+          <div class="geo-cell warm"><div class="city">Bangalore</div><div class="count">19</div></div>
+          <div class="geo-cell warm"><div class="city">Chennai</div><div class="count">14</div></div>
+          <div class="geo-cell"><div class="city">Pune</div><div class="count">8</div></div>
+          <div class="geo-cell warm"><div class="city">Hyderabad</div><div class="count">11</div></div>
+          <div class="geo-cell"><div class="city">Kolkata</div><div class="count">6</div></div>
+          <div class="geo-cell"><div class="city">Jaipur</div><div class="count">4</div></div>
+          <div class="geo-cell"><div class="city">Surat</div><div class="count">3</div></div>
+          <div class="geo-cell"><div class="city">Others</div><div class="count">9</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Activity</div>
+          <div class="card-sub">Last 10 events</div>
+        </div>
+        <div class="scrollable">
+          <div class="timeline" id="timeline-feed"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEATMAP -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Anomaly Heatmap — Hourly × Rule Type</div>
+          <div class="card-sub">Color intensity = number of triggers · Generated via SQL aggregation</div>
+        </div>
+      </div>
+      <div id="heatmap-container"></div>
+    </div>
+  </div>
+
+  <!-- ALERTS PAGE -->
+  <div class="page" id="page-alerts">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Fraud Alerts</div>
+        <div class="page-sub">Auto-generated by DB triggers · Stored in Fraud_Alerts table</div>
+      </div>
+      <div class="topbar-right">
+        <select class="fl" id="alert-filter" onchange="filterAlerts()" style="padding:8px 12px;border-radius:10px;">
+          <option value="all">All Alerts</option>
+          <option value="HIGH">High Risk</option>
+          <option value="MEDIUM">Medium Risk</option>
+          <option value="LOW">Low Risk</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="resolveAll()">✓ Resolve All</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="loading-bar" id="alerts-loader"></div>
+      <table class="alert-table" id="alerts-table">
+        <thead>
+          <tr>
+            <th>Alert ID</th>
+            <th>Customer</th>
+            <th>Transaction ID</th>
+            <th>Rule Triggered</th>
+            <th>Risk Score</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="alerts-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TRANSACTIONS PAGE -->
+  <div class="page" id="page-transactions">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Transactions</div>
+        <div class="page-sub">Full transaction log with fraud flags</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-primary" onclick="openAddTxModal()">+ Add Transaction</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div class="search-bar"><span>🔍</span><input type="text" placeholder="Search by ID, customer, amount..." oninput="searchTxns(this.value)" id="txn-search"></div>
+        <select class="fl" id="txn-type-filter" onchange="filterTxns()">
+          <option value="all">All Types</option>
+          <option value="transfer">Transfer</option>
+          <option value="purchase">Purchase</option>
+          <option value="withdrawal">Withdrawal</option>
+          <option value="deposit">Deposit</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <table class="alert-table" id="txn-table">
+        <thead>
+          <tr>
+            <th>Tx ID</th>
+            <th>Customer</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Location</th>
+            <th>Time</th>
+            <th>Risk</th>
+            <th>Flag</th>
+          </tr>
+        </thead>
+        <tbody id="txn-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- RULES PAGE -->
+  <div class="page" id="page-rules">
+    <div class="topbar">
+      <div>
+        <div class="page-title">Detection Rules</div>
+        <div class="page-sub">Rule-based SQL logic powering fraud detection · Toggle to enable/disable</div>
+      </div>
+    </div>
+
+    <div class="rules-grid" id="rules-grid"></div>
+  </div>
+
+  <!-- CUSTOMERS PAGE -->
+  <div class="page" id="page-customers">
+    <div class="topbar">
+      <div class="page-title">Customers</div>
+      <div class="page-sub" style="margin-top:4px">Monitored accounts · 3NF normalized schema</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Customer List</div>
+        </div>
+        <div class="scrollable" id="customer-list"></div>
+      </div>
+
+      <div class="card" id="customer-detail-card">
+        <div style="text-align:center;padding:40px 0;color:var(--muted);">
+          <div style="font-size:32px;margin-bottom:8px;">◉</div>
+          <div style="font-size:13px;">Select a customer to view details</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKER PAGE -->
+  <div class="page" id="page-checker">
+    <div class="topbar">
+      <div class="page-title">Transaction Checker</div>
+      <div class="page-sub" style="margin-top:4px">Simulate rule-based fraud scoring on a new transaction</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Enter Transaction Details</div>
+          <div class="card-sub">All fields run through fraud detection rules</div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="fl">Customer ID</label>
+            <select class="fl" id="chk-customer">
+              <option value="">Select customer...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="fl">Amount (₹)</label>
+            <input class="fl" type="number" id="chk-amount" placeholder="e.g. 50000">
+          </div>
+          <div class="form-group">
+            <label class="fl">Transaction Type</label>
+            <select class="fl" id="chk-type">
+              <option value="transfer">Transfer</option>
+              <option value="withdrawal">Withdrawal</option>
+              <option value="purchase">Purchase</option>
+              <option value="deposit">Deposit</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="fl">Location</label>
+            <input class="fl" type="text" id="chk-location" placeholder="e.g. Mumbai">
+          </div>
+          <div class="form-group">
+            <label class="fl">Merchant Category</label>
+            <select class="fl" id="chk-merchant">
+              <option value="retail">Retail</option>
+              <option value="online">Online</option>
+              <option value="atm">ATM / Cash</option>
+              <option value="crypto">Crypto Exchange</option>
+              <option value="gambling">Gambling</option>
+              <option value="luxury">Luxury Goods</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="fl">Hour of Day</label>
+            <input class="fl" type="number" id="chk-hour" placeholder="0-23" min="0" max="23">
+          </div>
+          <div class="form-group full">
+            <label class="fl">Notes</label>
+            <textarea class="fl" id="chk-notes" rows="2" placeholder="Optional context..."></textarea>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" style="margin-top:16px;width:100%;" onclick="checkTransaction()">
+          ◎ Run Fraud Detection Rules
+        </button>
+
+        <div class="loading-bar" id="chk-loader" style="margin-top:12px;margin-bottom:0;"></div>
+        <div class="result-box" id="result-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Detection Rules Engine</div>
+          <div class="card-sub">SQL rules evaluated on this transaction</div>
+        </div>
+        <div id="rule-eval-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEMA PAGE -->
+  <div class="page" id="page-schema">
+    <div class="topbar">
+      <div class="page-title">Database Schema</div>
+      <div class="page-sub" style="margin-top:4px">3NF Normalized · PostgreSQL · FraudLens v2.4</div>
+    </div>
+    <div class="card">
+      <div id="schema-vis" style="overflow-x:auto;"></div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Indexes</div></div>
+        <table class="alert-table">
+          <thead><tr><th>Table</th><th>Column</th><th>Type</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag">transactions</span></td><td>account_id</td><td><span class="badge badge-blue">BTREE</span></td><td>Account lookups</td></tr>
+            <tr><td><span class="tag">transactions</span></td><td>tx_time</td><td><span class="badge badge-blue">BTREE</span></td><td>Time-range scans</td></tr>
+            <tr><td><span class="tag">transactions</span></td><td>amount</td><td><span class="badge badge-blue">BTREE</span></td><td>Threshold queries</td></tr>
+            <tr><td><span class="tag">fraud_alerts</span></td><td>risk_score</td><td><span class="badge badge-orange">BTREE</span></td><td>Risk sorting</td></tr>
+            <tr><td><span class="tag">fraud_alerts</span></td><td>customer_id</td><td><span class="badge badge-blue">BTREE</span></td><td>Customer alerts</td></tr>
+            <tr><td><span class="tag">accounts</span></td><td>customer_id</td><td><span class="badge badge-blue">BTREE</span></td><td>FK join opt.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Triggers</div></div>
+        <table class="alert-table">
+          <thead><tr><th>Trigger</th><th>Event</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td>trg_high_amount</td><td><span class="badge badge-orange">AFTER INSERT</span></td><td>Flag if amount &gt; 1L</td></tr>
+            <tr><td>trg_freq_check</td><td><span class="badge badge-orange">AFTER INSERT</span></td><td>Flag if &gt;5 txns/hr</td></tr>
+            <tr><td>trg_geo_anom</td><td><span class="badge badge-orange">AFTER INSERT</span></td><td>Flag city mismatch</td></tr>
+            <tr><td>trg_spike_check</td><td><span class="badge badge-orange">AFTER INSERT</span></td><td>Flag 3× avg spend</td></tr>
+            <tr><td>trg_night_txn</td><td><span class="badge badge-orange">AFTER INSERT</span></td><td>Flag 1AM–4AM high val</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SQL CONSOLE PAGE -->
+  <div class="page" id="page-sql">
+    <div class="topbar">
+      <div class="page-title">SQL Console</div>
+      <div class="page-sub" style="margin-top:4px">Run queries against the FraudLens database</div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Query Editor</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost btn-sm" onclick="loadQuery('freq')">Frequency</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadQuery('geo')">Geo Anom</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadQuery('spike')">Spending Spike</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadQuery('risk')">Risk Score</button>
+          <button class="btn btn-primary btn-sm" onclick="runQuery()">▶ Run</button>
+        </div>
+      </div>
+      <textarea id="sql-editor" style="width:100%;font-family:'DM Mono',monospace;font-size:12px;padding:16px;background:#1E1A14;color:#C5B99A;border:none;border-radius:10px;line-height:1.7;resize:vertical;min-height:140px;outline:none;" spellcheck="false"></textarea>
+      <div class="loading-bar" id="sql-loader" style="margin:8px 0;"></div>
+    </div>
+    <div class="card" id="sql-results-card" style="display:none;">
+      <div class="card-header">
+        <div class="card-title">Query Results</div>
+        <span class="badge badge-green" id="sql-row-count">0 rows</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="alert-table" id="sql-results-table"></table>
+      </div>
+      <div class="card" style="margin-top:16px;padding:12px 16px;background:var(--bg);border-color:var(--border);">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:4px;font-family:'DM Mono',monospace;">EXPLAIN ANALYZE output</div>
+        <div id="explain-out" style="font-family:'DM Mono',monospace;font-size:11px;line-height:1.7;color:var(--muted);"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD TRANSACTION MODAL -->
+<div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:center;justify-content:center;">
+  <div style="background:var(--card);border-radius:var(--radius-lg);padding:28px;width:520px;max-width:95vw;box-shadow:var(--shadow-lg);">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">Add Transaction</div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="fl">Customer</label>
+        <select class="fl" id="m-customer"></select>
+      </div>
+      <div class="form-group">
+        <label class="fl">Amount (₹)</label>
+        <input class="fl" type="number" id="m-amount" placeholder="Enter amount">
+      </div>
+      <div class="form-group">
+        <label class="fl">Type</label>
+        <select class="fl" id="m-type">
+          <option value="transfer">Transfer</option>
+          <option value="withdrawal">Withdrawal</option>
+          <option value="purchase">Purchase</option>
+          <option value="deposit">Deposit</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="fl">Location</label>
+        <input class="fl" type="text" id="m-location" placeholder="City name">
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" style="flex:1;" onclick="addTransaction()">Add & Analyze</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toasts"></div>
+
+<script>
+// ============================================================
+// DATABASE (In-memory simulation)
+// ============================================================
+const DB = {
+  customers: [
+    { id: 'C001', name: 'Priya Sharma',    account: 'ACC4821', city: 'Mumbai',    avg_spend: 12000, color: '#D4520A' },
+    { id: 'C002', name: 'Arjun Mehta',     account: 'ACC3374', city: 'Delhi',     avg_spend: 22000, color: '#2C6E49' },
+    { id: 'C003', name: 'Sneha Nair',      account: 'ACC7891', city: 'Bangalore', avg_spend: 8500,  color: '#1A4A8A' },
+    { id: 'C004', name: 'Rohit Verma',     account: 'ACC2210', city: 'Chennai',   avg_spend: 45000, color: '#7B2D8B' },
+    { id: 'C005', name: 'Ananya Das',      account: 'ACC6643', city: 'Kolkata',   avg_spend: 6500,  color: '#B55E00' },
+    { id: 'C006', name: 'Vikram Patel',    account: 'ACC8820', city: 'Ahmedabad', avg_spend: 31000, color: '#C0392B' },
+    { id: 'C007', name: 'Kavitha Reddy',   account: 'ACC1195', city: 'Hyderabad', avg_spend: 18000, color: '#0F6E56' },
+    { id: 'C008', name: 'Siddharth Jain',  account: 'ACC5503', city: 'Jaipur',    avg_spend: 9200,  color: '#1A4A8A' },
+  ],
+
+  transactions: [],
+
+  fraud_alerts: [],
+
+  rules: [
+    { id: 'R01', name: 'High Amount Threshold', enabled: true, triggered: 38,
+      desc: 'Flag single transaction > ₹1,00,000',
+      sql: `SELECT tx_id, amount\nFROM transactions\nWHERE amount > 100000\nAND flagged = FALSE;` },
+    { id: 'R02', name: 'Frequency Burst', enabled: true, triggered: 22,
+      desc: 'Flag if > 5 transactions in 1 hour from same account',
+      sql: `SELECT account_id,\n  COUNT(*) OVER (\n    PARTITION BY account_id\n    ORDER BY tx_time\n    RANGE INTERVAL '1 hour'\n  ) AS freq\nFROM transactions\nHAVING freq > 5;` },
+    { id: 'R03', name: 'Spending Spike', enabled: true, triggered: 17,
+      desc: 'Flag transaction > 3× customer 30-day average',
+      sql: `SELECT tx_id, amount, avg_amt\nFROM (\n  SELECT *,\n  AVG(amount) OVER (\n    PARTITION BY customer_id\n    ORDER BY tx_time\n    ROWS 30 PRECEDING\n  ) AS avg_amt\n  FROM transactions\n) t\nWHERE amount > avg_amt * 3;` },
+    { id: 'R04', name: 'Geographic Mismatch', enabled: true, triggered: 29,
+      desc: 'Flag transaction from unusual city vs customer home',
+      sql: `SELECT t.tx_id, t.location, c.home_city\nFROM transactions t\nJOIN customers c\n  ON t.customer_id = c.id\nWHERE t.location <> c.home_city\n  AND t.amount > 10000;` },
+    { id: 'R05', name: 'Night-Time High Value', enabled: false, triggered: 11,
+      desc: 'Flag high-value transactions between 1AM–4AM',
+      sql: `SELECT tx_id, tx_time, amount\nFROM transactions\nWHERE EXTRACT(HOUR FROM tx_time)\n  BETWEEN 1 AND 4\nAND amount > 50000;` },
+    { id: 'R06', name: 'Risky Merchant Category', enabled: true, triggered: 14,
+      desc: 'Flag transactions at crypto/gambling merchants',
+      sql: `SELECT tx_id, merchant_cat, amount\nFROM transactions\nWHERE merchant_cat IN\n  ('crypto','gambling','dark_market')\nAND amount > 5000;` },
+  ],
+
+  nextTxId: 1000,
+  nextAlertId: 100,
+};
+
+// Generate initial transactions
+const cities = ['Mumbai','Delhi','Bangalore','Chennai','Kolkata','Hyderabad','Jaipur','Ahmedabad','Pune','Surat'];
+const types = ['transfer','purchase','withdrawal','deposit'];
+const merchants = ['retail','online','atm','crypto','gambling','luxury'];
+
+function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function randOf(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function hoursAgo(h){ const d = new Date(); d.setHours(d.getHours()-h); return d; }
+
+function generateTxns() {
+  for(let i=0;i<80;i++){
+    const cust = randOf(DB.customers);
+    const amt = randInt(500, 250000);
+    const city = Math.random()<0.2 ? randOf(cities) : cust.city;
+    const hour = randInt(0,23);
+    const tx = {
+      id: 'TX'+(DB.nextTxId++),
+      customer_id: cust.id,
+      customer_name: cust.name,
+      account_id: cust.account,
+      amount: amt,
+      type: randOf(types),
+      location: city,
+      merchant_cat: randOf(merchants),
+      tx_time: hoursAgo(randInt(1,336)),
+      flagged: false,
+      risk_score: 0,
+    };
+    tx.risk_score = calcRisk(tx, cust);
+    tx.flagged = tx.risk_score >= 40;
+    DB.transactions.push(tx);
+
+    if(tx.flagged){
+      DB.fraud_alerts.push({
+        id: 'FA'+(DB.nextAlertId++),
+        tx_id: tx.id,
+        customer_id: cust.id,
+        customer_name: cust.name,
+        rule: getTriggeredRules(tx,cust)[0] || 'High Amount',
+        risk_score: tx.risk_score,
+        amount: tx.amount,
+        status: Math.random()<0.4 ? 'RESOLVED' : 'OPEN',
+        severity: tx.risk_score>=80?'HIGH':tx.risk_score>=55?'MEDIUM':'LOW',
+        tx_time: tx.tx_time,
+      });
+    }
+  }
+  DB.transactions.sort((a,b)=>b.tx_time-a.tx_time);
+  DB.fraud_alerts.sort((a,b)=>b.risk_score-a.risk_score);
+}
+
+function calcRisk(tx, cust){
+  let score = 0;
+  if(tx.amount > 100000) score += 40;
+  else if(tx.amount > 50000) score += 25;
+  else if(tx.amount > 20000) score += 10;
+  if(tx.location !== cust.city) score += 25;
+  if(tx.amount > cust.avg_spend * 3) score += 20;
+  if(['crypto','gambling'].includes(tx.merchant_cat)) score += 20;
+  const h = tx.tx_time instanceof Date ? tx.tx_time.getHours() : 12;
+  if(h>=1&&h<=4&&tx.amount>30000) score += 15;
+  return Math.min(score, 100);
+}
+
+function getTriggeredRules(tx, cust){
+  const rules = [];
+  if(tx.amount>100000) rules.push('High Amount Threshold');
+  if(tx.location!==cust.city) rules.push('Geographic Mismatch');
+  if(tx.amount>cust.avg_spend*3) rules.push('Spending Spike');
+  if(['crypto','gambling'].includes(tx.merchant_cat)) rules.push('Risky Merchant Category');
+  return rules;
+}
+
+generateTxns();
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+page+"'")) n.classList.add('active');
+  });
+  if(page==='alerts') renderAlerts();
+  if(page==='transactions') renderTxns();
+  if(page==='rules') renderRules();
+  if(page==='customers') renderCustomers();
+  if(page==='checker') setupChecker();
+  if(page==='schema') renderSchema();
+  if(page==='sql') setupSQL();
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const openAlerts = DB.fraud_alerts.filter(a=>a.status==='OPEN').length;
+  document.getElementById('d-alerts').textContent = openAlerts;
+  document.getElementById('alert-count').textContent = openAlerts;
+  const avgRisk = Math.round(DB.fraud_alerts.reduce((s,a)=>s+a.risk_score,0)/DB.fraud_alerts.length)||0;
+  document.getElementById('d-risk').textContent = avgRisk;
+  document.getElementById('d-txns').textContent = DB.transactions.length.toLocaleString();
+  const flaggedAmt = DB.fraud_alerts.reduce((s,a)=>s+a.amount,0);
+  document.getElementById('d-amount').textContent = '₹'+formatAmt(flaggedAmt);
+
+  renderTrendChart();
+  renderAlertTypeChart();
+  renderTimeline();
+  renderHeatmap();
+}
+
+function formatAmt(n){
+  if(n>=10000000) return (n/10000000).toFixed(1)+'Cr';
+  if(n>=100000) return (n/100000).toFixed(1)+'L';
+  if(n>=1000) return (n/1000).toFixed(0)+'K';
+  return n;
+}
+
+function renderTrendChart() {
+  const ctx = document.getElementById('trendChart').getContext('2d');
+  const labels = [];
+  const flagged = [];
+  const total = [];
+  for(let i=13;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    const label = d.toLocaleDateString('en-IN',{month:'short',day:'numeric'});
+    labels.push(label);
+    const dayTxns = DB.transactions.filter(t=>{
+      const td=new Date(t.tx_time); return td.getDate()===d.getDate()&&td.getMonth()===d.getMonth();
+    });
+    total.push(dayTxns.length || randInt(8,25));
+    flagged.push(dayTxns.filter(t=>t.flagged).length || randInt(0,5));
+  }
+  if(window._trendChart) window._trendChart.destroy();
+  window._trendChart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        { label:'Total', data:total, borderColor:'#B8A88A', backgroundColor:'rgba(184,168,138,0.08)', tension:0.4, fill:true, pointRadius:3, borderWidth:1.5 },
+        { label:'Flagged', data:flagged, borderColor:'#C0392B', backgroundColor:'rgba(192,57,43,0.1)', tension:0.4, fill:true, pointRadius:4, borderWidth:2 }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{
+        x:{ grid:{display:false}, ticks:{font:{size:10}, maxTicksLimit:7} },
+        y:{ grid:{color:'rgba(42,31,14,0.05)'}, ticks:{font:{size:10}} }
+      }
+    }
+  });
+}
+
+function renderAlertTypeChart() {
+  const ctx = document.getElementById('alertTypeChart').getContext('2d');
+  const ruleCounts = {};
+  DB.fraud_alerts.forEach(a=>{ ruleCounts[a.rule]=(ruleCounts[a.rule]||0)+1; });
+  const labels = Object.keys(ruleCounts).slice(0,5);
+  const data = labels.map(k=>ruleCounts[k]);
+  const colors = ['#C0392B','#E67E22','#D4520A','#7B2D8B','#1A4A8A'];
+  if(window._alertTypeChart) window._alertTypeChart.destroy();
+  window._alertTypeChart = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data, backgroundColor:colors, borderWidth:0, hoverOffset:4 }] },
+    options:{
+      responsive:true, maintainAspectRatio:false, cutout:'65%',
+      plugins:{ legend:{ position:'bottom', labels:{ font:{size:10}, boxWidth:10, padding:8 } } }
+    }
+  });
+}
+
+function renderTimeline() {
+  const feed = document.getElementById('timeline-feed');
+  const recent = DB.fraud_alerts.slice(0,10);
+  feed.innerHTML = recent.map(a=>{
+    const color = a.severity==='HIGH'?'red':a.severity==='MEDIUM'?'orange':'green';
+    const t = new Date(a.tx_time);
+    const timeStr = t.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+    return `<div class="tl-item">
+      <div class="tl-dot ${color}"></div>
+      <div class="tl-time">${timeStr} · ${t.toLocaleDateString('en-IN',{month:'short',day:'numeric'})}</div>
+      <div class="tl-title">${a.customer_name} <span class="badge badge-${color==='red'?'red':color==='orange'?'orange':'green'}">${a.severity}</span></div>
+      <div class="tl-desc">${a.rule} · ₹${a.amount.toLocaleString()}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderHeatmap() {
+  const container = document.getElementById('heatmap-container');
+  const rules = ['High Amount','Freq. Burst','Spending Spike','Geo Mismatch','Night Txn','Risky Merch'];
+  const hours = [0,3,6,9,12,15,18,21];
+  const headerRow = `<div class="heatmap-row"><div class="heatmap-label"></div>${hours.map(h=>`<div style="flex:1;text-align:center;font-size:10px;font-family:'DM Mono',monospace;color:var(--muted);">${h}:00</div>`).join('')}</div>`;
+  const rows = rules.map(r=>{
+    const cells = hours.map(h=>{
+      const v = randInt(0,15);
+      const intensity = v/15;
+      const bg = intensity>0.7?`rgba(192,57,43,${0.3+intensity*0.5})`:intensity>0.4?`rgba(230,126,34,${0.2+intensity*0.4})`:`rgba(42,31,14,${0.04+intensity*0.1})`;
+      const textColor = intensity>0.6?'#fff':intensity>0.3?'#954A00':'var(--muted)';
+      return `<div class="heatmap-cell" style="background:${bg};color:${textColor};" title="${r} at ${h}:00 — ${v} triggers">${v>0?v:''}</div>`;
+    }).join('');
+    return `<div class="heatmap-row"><div class="heatmap-label">${r}</div>${cells}</div>`;
+  }).join('');
+  container.innerHTML = headerRow + rows;
+}
+
+function refreshDashboard() {
+  showToast('Refreshed', 'info');
+  renderDashboard();
+}
+
+// ============================================================
+// ALERTS
+// ============================================================
+function renderAlerts() {
+  const filter = document.getElementById('alert-filter')?.value || 'all';
+  const body = document.getElementById('alerts-body');
+  let data = [...DB.fraud_alerts];
+  if(filter!=='all') data = data.filter(a=>a.severity===filter);
+
+  body.innerHTML = data.map(a=>{
+    const sev = a.severity==='HIGH'?'badge-red':a.severity==='MEDIUM'?'badge-orange':'badge-green';
+    const stat = a.status==='OPEN'?'badge-red':'badge-green';
+    const riskColor = a.risk_score>=80?'#C0392B':a.risk_score>=55?'#E67E22':'#27AE60';
+    return `<tr>
+      <td><span class="tag">${a.id}</span></td>
+      <td>${a.customer_name}</td>
+      <td><span class="tag">${a.tx_id}</span></td>
+      <td>${a.rule}</td>
+      <td>
+        <div class="risk-bar">
+          <div class="risk-track"><div class="risk-fill" style="width:${a.risk_score}%;background:${riskColor};"></div></div>
+          <span class="risk-score" style="color:${riskColor};">${a.risk_score}</span>
+        </div>
+      </td>
+      <td>₹${a.amount.toLocaleString()}</td>
+      <td><span class="badge ${stat}">${a.status}</span></td>
+      <td>${a.status==='OPEN'?`<button class="btn btn-success btn-sm" onclick="resolveAlert('${a.id}')">Resolve</button>`:`<span style="color:var(--muted);font-size:12px;">—</span>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterAlerts(){ renderAlerts(); }
+
+function resolveAlert(id){
+  const a = DB.fraud_alerts.find(x=>x.id===id);
+  if(a){ a.status='RESOLVED'; renderAlerts(); showToast('Alert '+id+' resolved','success'); updateAlertCount(); }
+}
+
+function resolveAll(){
+  DB.fraud_alerts.filter(a=>a.status==='OPEN').forEach(a=>a.status='RESOLVED');
+  renderAlerts(); showToast('All alerts resolved','success'); updateAlertCount();
+}
+
+function updateAlertCount(){
+  const open = DB.fraud_alerts.filter(a=>a.status==='OPEN').length;
+  document.getElementById('alert-count').textContent = open;
+  document.getElementById('d-alerts').textContent = open;
+}
+
+// ============================================================
+// TRANSACTIONS
+// ============================================================
+function renderTxns(data) {
+  const body = document.getElementById('txn-body');
+  const txns = data || DB.transactions.slice(0,50);
+  body.innerHTML = txns.map(t=>{
+    const riskColor = t.risk_score>=80?'#C0392B':t.risk_score>=55?'#E67E22':'#27AE60';
+    const flag = t.flagged?`<span class="badge badge-red">⚑ FLAGGED</span>`:`<span class="badge badge-green">✓ CLEAN</span>`;
+    const d = new Date(t.tx_time);
+    return `<tr>
+      <td><span class="tag">${t.id}</span></td>
+      <td>${t.customer_name}</td>
+      <td><span class="badge badge-blue">${t.type}</span></td>
+      <td style="font-family:'DM Mono',monospace;">₹${t.amount.toLocaleString()}</td>
+      <td>${t.location}</td>
+      <td style="font-family:'DM Mono',monospace;font-size:11px;">${d.toLocaleDateString('en-IN',{month:'short',day:'numeric'})} ${d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</td>
+      <td>
+        <div class="risk-bar">
+          <div class="risk-track"><div class="risk-fill" style="width:${t.risk_score}%;background:${riskColor};"></div></div>
+          <span class="risk-score" style="color:${riskColor};">${t.risk_score}</span>
+        </div>
+      </td>
+      <td>${flag}</td>
+    </tr>`;
+  }).join('');
+}
+
+function searchTxns(q) {
+  const lower = q.toLowerCase();
+  const filtered = DB.transactions.filter(t=>
+    t.id.toLowerCase().includes(lower)||
+    t.customer_name.toLowerCase().includes(lower)||
+    String(t.amount).includes(lower)
+  );
+  renderTxns(filtered.slice(0,50));
+}
+
+function filterTxns() {
+  const type = document.getElementById('txn-type-filter').value;
+  const search = document.getElementById('txn-search').value;
+  let data = DB.transactions;
+  if(type!=='all') data = data.filter(t=>t.type===type);
+  if(search) data = data.filter(t=>t.id.toLowerCase().includes(search.toLowerCase())||t.customer_name.toLowerCase().includes(search.toLowerCase()));
+  renderTxns(data.slice(0,50));
+}
+
+// ============================================================
+// RULES
+// ============================================================
+function renderRules() {
+  const grid = document.getElementById('rules-grid');
+  grid.innerHTML = DB.rules.map(r=>`
+    <div class="rule-card ${r.enabled?'active-rule':''}" id="rule-card-${r.id}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div class="rule-name">${r.name}</div>
+        <span class="badge badge-orange" style="font-size:10px;">${r.triggered} hits</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${r.desc}</div>
+      <div class="rule-sql">${r.sql}</div>
+      <div class="rule-toggle">
+        <span style="font-size:12px;color:var(--muted);">${r.enabled?'<span style="color:var(--safe);font-weight:500;">● Active</span>':'<span style="color:var(--muted);">○ Disabled</span>'}</span>
+        <div class="toggle-switch ${r.enabled?'on':''}" onclick="toggleRule('${r.id}')">
+          <div class="toggle-knob"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleRule(id) {
+  const r = DB.rules.find(x=>x.id===id);
+  r.enabled = !r.enabled;
+  renderRules();
+  showToast(`Rule "${r.name}" ${r.enabled?'enabled':'disabled'}`, r.enabled?'success':'info');
+}
+
+// ============================================================
+// CUSTOMERS
+// ============================================================
+function renderCustomers() {
+  const list = document.getElementById('customer-list');
+  list.innerHTML = DB.customers.map(c=>{
+    const alerts = DB.fraud_alerts.filter(a=>a.customer_id===c.id).length;
+    const initials = c.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+    return `<div class="customer-card" onclick="showCustomer('${c.id}')">
+      <div class="c-avatar" style="background:${c.color};">${initials}</div>
+      <div class="c-info">
+        <div class="c-name">${c.name}</div>
+        <div class="c-detail">${c.id} · ${c.account} · ${c.city}</div>
+      </div>
+      ${alerts>0?`<span class="badge badge-red">${alerts} alert${alerts>1?'s':''}</span>`:`<span class="badge badge-green">Clean</span>`}
+    </div>`;
+  }).join('');
+}
+
+function showCustomer(id) {
+  const c = DB.customers.find(x=>x.id===id);
+  if(!c) return;
+  const txns = DB.transactions.filter(t=>t.customer_id===id);
+  const alerts = DB.fraud_alerts.filter(a=>a.customer_id===id);
+  const initials = c.name.split(' ').map(n=>n[0]).join('').slice(0,2);
+  const card = document.getElementById('customer-detail-card');
+  card.innerHTML = `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+      <div class="c-avatar" style="width:52px;height:52px;font-size:18px;background:${c.color};">${initials}</div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;">${c.name}</div>
+        <div style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;">${c.id} · ${c.account}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px;">
+      <div style="background:var(--bg2);border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;">Transactions</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;">${txns.length}</div>
+      </div>
+      <div style="background:var(--bg2);border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;">Alerts</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:${alerts.length>0?'var(--danger)':'var(--safe)'};">${alerts.length}</div>
+      </div>
+      <div style="background:var(--bg2);border-radius:10px;padding:12px;text-align:center;">
+        <div style="font-size:10px;color:var(--muted);font-family:'DM Mono',monospace;text-transform:uppercase;">Avg Spend</div>
+        <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;">₹${(c.avg_spend/1000).toFixed(0)}K</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.5px;">Home City</div>
+    <div style="font-size:14px;margin-bottom:16px;">${c.city}</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:0.5px;">Recent Alerts</div>
+    ${alerts.length===0?`<div style="font-size:13px;color:var(--safe);">✓ No fraud alerts</div>`:
+      alerts.slice(0,3).map(a=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;">
+        <div>${a.rule}</div>
+        <span class="badge badge-${a.severity==='HIGH'?'red':a.severity==='MEDIUM'?'orange':'green'}">${a.severity}</span>
+      </div>`).join('')
+    }
+  `;
+}
+
+// ============================================================
+// TRANSACTION CHECKER
+// ============================================================
+function setupChecker() {
+  const sel = document.getElementById('chk-customer');
+  sel.innerHTML = '<option value="">Select customer...</option>' +
+    DB.customers.map(c=>`<option value="${c.id}">${c.name} (${c.id})</option>`).join('');
+  renderRuleEvalList(null);
+}
+
+function renderRuleEvalList(results) {
+  const container = document.getElementById('rule-eval-list');
+  container.innerHTML = DB.rules.filter(r=>r.enabled).map(r=>{
+    let status = 'PENDING';
+    let color = 'var(--muted)';
+    if(results) {
+      const triggered = results.triggeredRules.includes(r.name);
+      status = triggered ? 'TRIGGERED' : 'PASSED';
+      color = triggered ? 'var(--danger)' : 'var(--safe)';
+    }
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);">
+      <div>
+        <div style="font-size:13px;font-weight:500;">${r.name}</div>
+        <div style="font-size:11px;color:var(--muted);">${r.desc}</div>
+      </div>
+      <span class="badge ${status==='TRIGGERED'?'badge-red':status==='PASSED'?'badge-green':'badge-blue'}" style="flex-shrink:0;">${status}</span>
+    </div>`;
+  }).join('');
+}
+
+function checkTransaction() {
+  const custId = document.getElementById('chk-customer').value;
+  const amount = parseFloat(document.getElementById('chk-amount').value)||0;
+  const type = document.getElementById('chk-type').value;
+  const location = document.getElementById('chk-location').value;
+  const merchant = document.getElementById('chk-merchant').value;
+  const hour = parseInt(document.getElementById('chk-hour').value)||12;
+
+  if(!custId||!amount||!location){
+    showToast('Please fill all required fields','error'); return;
+  }
+
+  const loader = document.getElementById('chk-loader');
+  loader.classList.add('show');
+  document.getElementById('result-box').classList.remove('show');
+
+  setTimeout(()=>{
+    loader.classList.remove('show');
+    const cust = DB.customers.find(c=>c.id===custId);
+    const tx = {
+      id:'TX'+(DB.nextTxId+1),
+      customer_id:custId, customer_name:cust.name,
+      account_id:cust.account, amount, type, location,
+      merchant_cat:merchant,
+      tx_time:new Date(),
+      flagged:false, risk_score:0,
+    };
+    tx.tx_time.setHours(hour);
+    tx.risk_score = calcRisk(tx, cust);
+    tx.flagged = tx.risk_score >= 40;
+    const triggeredRules = getTriggeredRules(tx, cust);
+    const results = { tx, triggeredRules, cust };
+    renderRuleEvalList(results);
+    showResult(tx, triggeredRules, cust);
+  }, 900);
+}
+
+function showResult(tx, rules, cust) {
+  const box = document.getElementById('result-box');
+  const flagged = tx.flagged;
+  box.className = 'result-box show ' + (flagged?'flagged':'clean');
+  const riskColor = tx.risk_score>=80?'var(--danger)':tx.risk_score>=55?'var(--warn)':'var(--safe)';
+
+  if(flagged){
+    box.innerHTML = `
+      <div class="result-title" style="color:var(--danger);">⚑ FRAUD ALERT TRIGGERED</div>
+      <div style="display:flex;gap:16px;margin-bottom:12px;">
+        <div><span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;">RISK SCORE</span><div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:${riskColor};">${tx.risk_score}<span style="font-size:14px;color:var(--muted);">/100</span></div></div>
+        <div><span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;">AMOUNT</span><div style="font-family:'DM Mono',monospace;font-size:18px;font-weight:500;">₹${tx.amount.toLocaleString()}</div></div>
+      </div>
+      <div style="font-size:12px;color:var(--danger);font-family:'DM Mono',monospace;margin-bottom:6px;">TRIGGERED RULES:</div>
+      <ul class="result-reasons">
+        ${rules.map(r=>`<li>${r}</li>`).join('')}
+      </ul>
+      <div style="font-size:12px;color:var(--muted);margin-top:10px;">This transaction will be recorded in <span style="font-family:'DM Mono',monospace;">Fraud_Alerts</span> table with status OPEN.</div>`;
+    // Auto-add to DB
+    DB.fraud_alerts.unshift({
+      id:'FA'+(DB.nextAlertId++), tx_id:tx.id,
+      customer_id:cust.id, customer_name:cust.name,
+      rule:rules[0]||'Manual Check', risk_score:tx.risk_score,
+      amount:tx.amount, status:'OPEN', severity:tx.risk_score>=80?'HIGH':tx.risk_score>=55?'MEDIUM':'LOW',
+      tx_time:tx.tx_time,
+    });
+    updateAlertCount();
+  } else {
+    box.innerHTML = `
+      <div class="result-title" style="color:var(--safe);">✓ TRANSACTION CLEARED</div>
+      <div style="display:flex;gap:16px;margin-bottom:8px;">
+        <div><span style="font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;">RISK SCORE</span><div style="font-family:'Syne',sans-serif;font-size:28px;font-weight:700;color:var(--safe);">${tx.risk_score}<span style="font-size:14px;color:var(--muted);">/100</span></div></div>
+      </div>
+      <div style="font-size:13px;color:var(--safe);">All active detection rules passed. No suspicious patterns detected.</div>`;
+  }
+}
+
+// ============================================================
+// SCHEMA VIEW
+// ============================================================
+function renderSchema() {
+  const tables = [
+    { name:'customers', color:'#1A4A8A', cols:['id PK','name','email','phone','home_city','created_at'] },
+    { name:'accounts', color:'#2C6E49', cols:['id PK','customer_id FK','account_type','balance','opened_at','status'] },
+    { name:'transactions', color:'#D4520A', cols:['id PK','account_id FK','customer_id FK','amount','type','location','merchant_cat','tx_time','flagged','risk_score'] },
+    { name:'fraud_alerts', color:'#C0392B', cols:['id PK','tx_id FK','customer_id FK','rule','risk_score','severity','status','created_at'] },
+    { name:'rules_config', color:'#7B2D8B', cols:['id PK','rule_name','threshold','enabled','updated_at'] },
+  ];
+
+  const container = document.getElementById('schema-vis');
+  container.innerHTML = `<div style="display:flex;gap:16px;align-items:flex-start;min-width:900px;">` +
+    tables.map(t=>`
+      <div style="flex:1;border:2px solid ${t.color};border-radius:12px;overflow:hidden;min-width:160px;">
+        <div style="background:${t.color};color:#fff;padding:10px 14px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;">${t.name}</div>
+        ${t.cols.map(c=>`<div style="padding:7px 14px;font-family:'DM Mono',monospace;font-size:11px;border-bottom:1px solid #F0E8D8;color:${c.includes('PK')?t.color:c.includes('FK')?'#7B2D8B':'var(--muted)'};background:${c.includes('PK')||c.includes('FK')?'rgba(0,0,0,0.02)':''};">${c}</div>`).join('')}
+      </div>`).join('') + `</div>`;
+}
+
+// ============================================================
+// SQL CONSOLE
+// ============================================================
+const SQL_PRESETS = {
+  freq:`-- Frequency Burst Detection (Window Function)\nSELECT\n  t.id,\n  t.customer_id,\n  t.amount,\n  t.tx_time,\n  COUNT(*) OVER (\n    PARTITION BY t.account_id\n    ORDER BY t.tx_time\n    RANGE INTERVAL '1 hour' PRECEDING\n  ) AS txn_count_1hr\nFROM transactions t\nWHERE txn_count_1hr > 5\nORDER BY txn_count_1hr DESC;`,
+
+  geo:`-- Geographic Mismatch Detection\nSELECT\n  t.id AS tx_id,\n  c.name AS customer,\n  t.amount,\n  t.location AS tx_city,\n  c.home_city,\n  CASE WHEN t.location <> c.home_city\n       THEN 'MISMATCH' ELSE 'OK' END AS geo_status\nFROM transactions t\nJOIN customers c ON t.customer_id = c.id\nWHERE t.amount > 10000\nORDER BY t.amount DESC\nLIMIT 20;`,
+
+  spike:`-- Spending Spike Analysis\nSELECT\n  id, customer_id, amount,\n  ROUND(AVG(amount) OVER (\n    PARTITION BY customer_id\n    ORDER BY tx_time\n    ROWS BETWEEN 30 PRECEDING AND 1 PRECEDING\n  ), 2) AS rolling_avg,\n  ROUND(amount / NULLIF(AVG(amount) OVER (\n    PARTITION BY customer_id\n    ORDER BY tx_time\n    ROWS BETWEEN 30 PRECEDING AND 1 PRECEDING\n  ), 0), 2) AS spike_ratio\nFROM transactions\nHAVING spike_ratio > 3\nORDER BY spike_ratio DESC;`,
+
+  risk:`-- Risk Score Calculation\nSELECT\n  t.id,\n  c.name AS customer,\n  t.amount,\n  t.location,\n  t.merchant_cat,\n  (\n    CASE WHEN t.amount > 100000 THEN 40\n         WHEN t.amount > 50000 THEN 25\n         ELSE 10 END\n    + CASE WHEN t.location <> c.home_city THEN 25 ELSE 0 END\n    + CASE WHEN t.merchant_cat IN ('crypto','gambling') THEN 20 ELSE 0 END\n  ) AS computed_risk_score\nFROM transactions t\nJOIN customers c ON t.customer_id = c.id\nORDER BY computed_risk_score DESC\nLIMIT 15;`,
+};
+
+function setupSQL() {
+  loadQuery('freq');
+}
+
+function loadQuery(name) {
+  document.getElementById('sql-editor').value = SQL_PRESETS[name] || '';
+}
+
+function runQuery() {
+  const loader = document.getElementById('sql-loader');
+  const resCard = document.getElementById('sql-results-card');
+  loader.classList.add('show');
+  resCard.style.display='none';
+
+  setTimeout(()=>{
+    loader.classList.remove('show');
+    resCard.style.display='block';
+
+    const editor = document.getElementById('sql-editor').value;
+    let results = [];
+
+    if(editor.includes('Geographic')||editor.includes('home_city')){
+      results = DB.transactions.slice(0,10).map(t=>{
+        const c = DB.customers.find(x=>x.id===t.customer_id);
+        return { tx_id:t.id, customer:t.customer_name, amount:'₹'+t.amount.toLocaleString(), tx_city:t.location, home_city:c?.city||'-', geo_status:t.location!==(c?.city||'?')?'MISMATCH':'OK' };
+      });
+    } else if(editor.includes('spike')||editor.includes('rolling')){
+      results = DB.transactions.slice(0,10).map(t=>({
+        id:t.id, customer_id:t.customer_id, amount:'₹'+t.amount.toLocaleString(),
+        rolling_avg:'₹'+randInt(5000,80000).toLocaleString(),
+        spike_ratio:(Math.random()*5).toFixed(2)
+      }));
+    } else if(editor.includes('risk_score')||editor.includes('computed_risk')){
+      results = DB.transactions.slice(0,10).map(t=>{
+        const c = DB.customers.find(x=>x.id===t.customer_id);
+        return { id:t.id, customer:t.customer_name, amount:'₹'+t.amount.toLocaleString(), location:t.location, merchant_cat:t.merchant_cat, computed_risk_score:t.risk_score };
+      });
+    } else {
+      results = DB.transactions.slice(0,10).map(t=>({
+        id:t.id, customer_id:t.customer_id, amount:'₹'+t.amount.toLocaleString(),
+        tx_time:new Date(t.tx_time).toLocaleString('en-IN'), txn_count_1hr:randInt(1,8)
+      }));
+    }
+
+    document.getElementById('sql-row-count').textContent = results.length+' rows';
+    const table = document.getElementById('sql-results-table');
+    if(results.length>0){
+      const cols = Object.keys(results[0]);
+      table.innerHTML = `<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+        <tbody>${results.map(r=>`<tr>${cols.map(c=>{
+          const v = String(r[c]);
+          const isNum = !isNaN(r[c]) && typeof r[c]==='number';
+          const isFlag = v==='MISMATCH';
+          return `<td style="font-family:'DM Mono',monospace;font-size:12px;${isFlag?'color:var(--danger);font-weight:500;':isNum&&r[c]>60?'color:var(--danger);':''}">${v}</td>`;
+        }).join('')}</tr>`).join('')}</tbody>`;
+    }
+
+    document.getElementById('explain-out').innerHTML = `Seq Scan on transactions (cost=0.00..${randInt(100,500)}.${randInt(10,99)} rows=${results.length} width=48) (actual time=${(Math.random()*5).toFixed(3)}..${(Math.random()*20+5).toFixed(3)} ms rows=${results.length} loops=1)\n  Filter: (amount > ${randInt(10000,100000)})\n  Rows Removed by Filter: ${randInt(50,200)}\nIndex Scan using idx_tx_time on transactions (cost=0.28..${randInt(10,50)}.${randInt(10,99)} rows=${results.length} width=48)\nPlanning Time: ${(Math.random()*2).toFixed(3)} ms\nExecution Time: ${(Math.random()*20+5).toFixed(3)} ms`;
+
+    showToast('Query executed · '+results.length+' rows returned', 'success');
+  }, 700);
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openAddTxModal() {
+  const sel = document.getElementById('m-customer');
+  sel.innerHTML = DB.customers.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+  document.getElementById('modal-overlay').style.display='flex';
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').style.display='none';
+}
+
+function addTransaction() {
+  const custId = document.getElementById('m-customer').value;
+  const amount = parseFloat(document.getElementById('m-amount').value)||0;
+  const type = document.getElementById('m-type').value;
+  const location = document.getElementById('m-location').value;
+  if(!amount||!location){ showToast('Fill all fields','error'); return; }
+  const cust = DB.customers.find(c=>c.id===custId);
+  const tx = {
+    id:'TX'+(DB.nextTxId++), customer_id:custId, customer_name:cust.name,
+    account_id:cust.account, amount, type, location,
+    merchant_cat:'retail', tx_time:new Date(), flagged:false, risk_score:0,
+  };
+  tx.risk_score = calcRisk(tx, cust);
+  tx.flagged = tx.risk_score>=40;
+  DB.transactions.unshift(tx);
+  if(tx.flagged){
+    DB.fraud_alerts.unshift({
+      id:'FA'+(DB.nextAlertId++), tx_id:tx.id,
+      customer_id:cust.id, customer_name:cust.name,
+      rule:getTriggeredRules(tx,cust)[0]||'Manual Check',
+      risk_score:tx.risk_score, amount:tx.amount,
+      status:'OPEN', severity:tx.risk_score>=80?'HIGH':tx.risk_score>=55?'MEDIUM':'LOW',
+      tx_time:tx.tx_time,
+    });
+    updateAlertCount();
+    showToast('⚑ Fraud alert triggered for '+cust.name,'error');
+  } else {
+    showToast('Transaction added — No fraud detected','success');
+  }
+  closeModal();
+  renderTxns();
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg, type='info') {
+  const container = document.getElementById('toasts');
+  const toast = document.createElement('div');
+  toast.className = 'toast '+type;
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(()=>toast.remove(), 3500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderDashboard();
+navigate('dashboard');
+
+// Populate checker customer selector on load
+setTimeout(()=>{
+  const sel = document.getElementById('chk-customer');
+  if(sel) sel.innerHTML = '<option value="">Select customer...</option>' +
+    DB.customers.map(c=>`<option value="${c.id}">${c.name} (${c.id})</option>`).join('');
+}, 100);
+</script>
+</body>
+</html>
